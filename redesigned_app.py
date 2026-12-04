@@ -1,8 +1,7 @@
 """Optional polished entry point for the MarketPulse Streamlit app.
 
-Run with ``streamlit run redesigned_app.py``. The original ``app.py`` stays
-available and unchanged; this wrapper reuses its real data, filters, scans,
-charts, dialogs, and tables while applying a refreshed responsive dashboard skin.
+Deploy this file as the Streamlit main file to use the refreshed top navigation.
+The original ``app.py`` remains the source of all data and application behavior.
 """
 
 from pathlib import Path
@@ -21,34 +20,26 @@ _REDESIGN_CSS = r"""
   --mp-accent: var(--primary-color, #0284c7);
   --mp-line: color-mix(in srgb, var(--mp-text) 13%, transparent);
   --mp-soft: color-mix(in srgb, var(--mp-text) 4%, var(--mp-surface));
-  --mp-radius: 16px;
 }
 .stApp {
-  background:
-    radial-gradient(900px 420px at 5% -12%, color-mix(in srgb,var(--mp-accent) 9%,transparent),transparent 68%),
-    var(--mp-bg);
+  background: radial-gradient(900px 420px at 5% -12%,
+      color-mix(in srgb,var(--mp-accent) 9%,transparent),transparent 68%), var(--mp-bg);
 }
-[data-testid="stMainBlockContainer"] {
-  max-width: 1560px;
-  padding-top: 1.15rem;
-}
-[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] {
-  gap: 1rem;
-}
+[data-testid="stMainBlockContainer"] { max-width: 1560px; padding-top: 1.15rem; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] { gap: 1rem; }
 
-/* Compact, polished brand heading and live-data pills. */
-.mp-brand { padding: .35rem 0 .55rem; }
+/* Brand and compact real app data status. */
+.mp-brand { padding: .2rem 0 .45rem; }
 .mp-brand h1 {
-  font-size: clamp(1.35rem, 2vw, 1.8rem) !important;
-  letter-spacing: -.045em !important;
-  font-weight: 800 !important;
+  font-size: clamp(1.25rem, 1.8vw, 1.7rem) !important;
+  letter-spacing: -.045em !important; font-weight: 800 !important;
 }
 .mp-brand h1:before {
-  width: 34px !important; height: 34px !important; border-radius: 10px !important;
+  width: 35px !important; height: 35px !important; border-radius: 11px !important;
   background: linear-gradient(135deg,var(--mp-accent),#7c3aed) !important;
   box-shadow: 0 7px 18px color-mix(in srgb,var(--mp-accent) 25%,transparent);
 }
-.mp-brand p { font-size: .79rem !important; }
+.mp-brand p { font-size: .76rem !important; }
 .pillrow { gap: 7px !important; padding: 3px 0 7px !important; }
 .pillrow span {
   padding: 5px 10px !important; border-radius: 999px !important;
@@ -56,13 +47,12 @@ _REDESIGN_CSS = r"""
   box-shadow: 0 2px 8px color-mix(in srgb,var(--mp-text) 5%,transparent);
 }
 
-/* Feature the real scan counts as elevated dashboard cards. */
+/* Actual scan counts remain live and are displayed as dashboard cards. */
 .kpis { gap: 10px !important; }
 .kpi {
-  position: relative; overflow: hidden; min-height: 92px;
-  padding: 13px 13px 12px 16px !important;
-  border: 1px solid var(--mp-line) !important;
-  border-top: 1px solid var(--mp-line) !important;
+  position: relative; overflow: hidden; min-height: 88px;
+  padding: 12px 12px 11px 16px !important;
+  border: 1px solid var(--mp-line) !important; border-top: 1px solid var(--mp-line) !important;
   border-radius: 14px !important;
   background: linear-gradient(155deg,var(--mp-surface),var(--mp-soft)) !important;
   box-shadow: 0 4px 14px color-mix(in srgb,var(--mp-text) 5%,transparent);
@@ -74,93 +64,141 @@ _REDESIGN_CSS = r"""
 }
 .kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 24px color-mix(in srgb,var(--mp-text) 10%,transparent); }
 .kpi .l { font-size: .65rem !important; font-weight: 750 !important; letter-spacing: .075em !important; }
-.kpi .v { font-size: clamp(1.35rem,2vw,1.8rem) !important; font-weight: 800 !important; letter-spacing: -.04em; }
+.kpi .v { font-size: clamp(1.3rem,1.8vw,1.7rem) !important; font-weight: 800 !important; letter-spacing: -.04em; }
 .kpi .s { font-size: .68rem !important; }
 
-/* The existing Streamlit screen selector becomes the top-level pill navigation.
-   Keeping this native control means keyboard access and app state continue to work. */
-.st-key-screen-tabs {
-  position: sticky; top: 0; z-index: 20; padding: 0 10px;
-  border: 1px solid var(--mp-line); border-radius: 14px;
-  background: color-mix(in srgb,var(--mp-bg) 91%,transparent);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  box-shadow: 0 5px 18px color-mix(in srgb,var(--mp-text) 5%,transparent);
+/* Native Streamlit popovers, styled as the sample's dropdown navigation. */
+.st-key-mp-header-nav {
+  display:flex; align-items:center; gap:5px; padding:3px 0 8px;
+  border-bottom:1px solid var(--mp-line);
 }
-.st-key-screen-tabs [role="radiogroup"] {
-  display: flex !important; flex-wrap: nowrap !important; gap: 5px !important;
-  overflow-x: auto; scrollbar-width: thin; border: 0 !important;
+.st-key-mp-header-nav [data-testid="stPopover"] > button {
+  min-height:36px !important; padding:0 12px !important;
+  border:1px solid transparent !important; border-radius:999px !important;
+  background:transparent !important; font-size:.8rem !important; font-weight:700 !important;
+  white-space:nowrap; box-shadow:none !important;
 }
-.st-key-screen-tabs button {
-  flex: 0 0 auto; border: 1px solid transparent !important; border-radius: 999px !important;
-  padding: 8px 13px !important; min-height: 36px !important;
-  background: transparent !important; color: var(--mp-text) !important;
-  transition: background .14s ease, color .14s ease, border-color .14s ease;
+.st-key-mp-header-nav [data-testid="stPopover"] > button:hover {
+  color:var(--mp-accent) !important;
+  background:color-mix(in srgb,var(--mp-accent) 9%,var(--mp-surface)) !important;
+  border-color:var(--mp-line) !important;
 }
-.st-key-screen-tabs button:hover {
-  background: color-mix(in srgb,var(--mp-accent) 9%,var(--mp-surface)) !important;
-  border-color: var(--mp-line) !important;
+[data-testid="stPopoverBody"] {
+  border:1px solid var(--mp-line) !important; border-radius:14px !important;
+  background:var(--mp-surface) !important;
+  box-shadow:0 14px 38px color-mix(in srgb,var(--mp-text) 12%,transparent) !important;
 }
-.st-key-screen-tabs button[aria-checked="true"],
-.st-key-screen-tabs button[aria-pressed="true"],
-.st-key-screen-tabs button[data-testid$="Active"] {
-  background: var(--mp-accent) !important; color: #fff !important;
-  border-color: var(--mp-accent) !important;
-  box-shadow: 0 4px 12px color-mix(in srgb,var(--mp-accent) 25%,transparent);
+[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] { gap:.3rem; }
+[data-testid="stPopoverBody"] [data-testid="stButton"] > button {
+  min-height:39px; justify-content:flex-start; border:0 !important;
+  border-radius:9px !important; text-align:left; font-size:.82rem !important;
+  font-weight:600 !important; background:transparent !important;
 }
-.st-key-screen-tabs button p { font-size: .78rem !important; font-weight: 700 !important; }
-
-/* Refined view header, controls, tables and chart panels. */
+[data-testid="stPopoverBody"] [data-testid="stButton"] > button:hover {
+  color:var(--mp-accent) !important;
+  background:color-mix(in srgb,var(--mp-accent) 8%,var(--mp-surface)) !important;
+}
+/* The original selector still drives application state; use the dropdowns instead. */
+.st-key-screen-tabs { display:none !important; }
 .st-key-view-row {
-  padding: 10px 12px; border: 1px solid var(--mp-line); border-radius: 13px;
-  background: var(--mp-surface); box-shadow: 0 3px 12px color-mix(in srgb,var(--mp-text) 4%,transparent);
+  padding:10px 12px; border:1px solid var(--mp-line); border-radius:13px;
+  background:var(--mp-surface); box-shadow:0 3px 12px color-mix(in srgb,var(--mp-text) 4%,transparent);
 }
-.viewhead > b { font-size: 1.05rem !important; letter-spacing: -.02em; }
-.stButton > button, .stDownloadButton > button {
-  border-radius: 10px !important; font-weight: 650 !important;
-  transition: transform .14s ease, box-shadow .14s ease;
-}
-.stButton > button:hover, .stDownloadButton > button:hover { transform: translateY(-1px); }
-div[data-baseweb="select"] > div, .stTextInput input, .stNumberInput input {
-  border-radius: 10px !important;
-}
+.viewhead > b { font-size:1.05rem !important; letter-spacing:-.02em; }
+.stButton > button, .stDownloadButton > button { border-radius:10px !important; font-weight:650 !important; }
+div[data-baseweb="select"] > div, .stTextInput input, .stNumberInput input { border-radius:10px !important; }
 [data-testid="stSidebar"] {
-  border-right: 1px solid var(--mp-line);
-  background: color-mix(in srgb,var(--mp-surface) 94%,var(--mp-bg));
+  border-right:1px solid var(--mp-line);
+  background:color-mix(in srgb,var(--mp-surface) 94%,var(--mp-bg));
 }
-[data-testid="stDataFrame"], iframe {
-  border-radius: 12px;
+@media (max-width:900px) {
+  [data-testid="stMainBlockContainer"] { padding-left:.8rem; padding-right:.8rem; }
+  .st-key-mp-header-nav { gap:2px; flex-wrap:wrap; }
+  .st-key-mp-header-nav [data-testid="stPopover"] > button { padding:0 8px !important; font-size:.74rem !important; }
 }
-@media (max-width: 900px) {
-  [data-testid="stMainBlockContainer"] { padding-left: .8rem; padding-right: .8rem; }
-  .st-key-screen-tabs { top: 0; padding: 0 6px; }
-  .st-key-screen-tabs button { padding: 7px 10px !important; }
+@media (max-width:640px) {
+  .kpis { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:7px !important; }
+  .kpi { min-height:76px; padding:10px 8px 9px 13px !important; }
+  .kpi .v { font-size:1.3rem !important; }
+  .st-key-view-row { padding:8px; }
 }
-@media (max-width: 640px) {
-  .kpis { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 7px !important; }
-  .kpi { min-height: 78px; padding: 10px 9px 9px 13px !important; }
-  .kpi .v { font-size: 1.35rem !important; }
-  .st-key-screen-tabs { margin-left: -.25rem; margin-right: -.25rem; }
-  .st-key-view-row { padding: 8px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *:before, *:after { transition-duration: .01ms !important; }
-}
+@media (prefers-reduced-motion:reduce) { *,*:before,*:after { transition-duration:.01ms !important; } }
 </style>
 """
+
+
+def _set_screen(screen_name: str) -> None:
+    """Select one of the screens that the underlying app actually implements."""
+    st.session_state["screen_tab"] = screen_name
+    st.session_state["_last_screen_tab"] = screen_name
+
+
+def _popover(container, label: str):
+    try:
+        return container.popover(label, width="content")
+    except TypeError:
+        return container.popover(label)
+
+
+def _redesigned_brand(title: str, tagline: str, description: str) -> None:
+    """Render the brand plus dropdown menus wired to the app's native screens."""
+    with st.container(key="mp-header-nav"):
+        brand_col, scans_col, lists_col, settings_col = st.columns(
+            [2.25, 1.0, 1.35, .9], gap="small", vertical_alignment="center"
+        )
+        with brand_col:
+            st.markdown(
+                f'<div class="mp-brand"><h1>{title}</h1><p>{tagline}</p>'
+                f'<p>{description}</p></div>',
+                unsafe_allow_html=True,
+            )
+        with scans_col:
+            with _popover(st, "All Scans ▾"):
+                st.caption("SCREENS")
+                for label in (
+                    "Top Picks", "Momentum Leader", "Trend Template", "VCP Setup",
+                    "Volume Breakout", "Stage 1 Bases", "RS Blue Dot", "Breadth & Sectors",
+                ):
+                    st.button(label, key=f"nav_scan_{label}", use_container_width=True,
+                              on_click=_set_screen, args=(label,))
+        with lists_col:
+            with _popover(st, "Lists & Charts ▾"):
+                st.caption("AVAILABLE VIEWS")
+                st.button("All Stocks · master list", key="nav_all_stocks", use_container_width=True,
+                          on_click=_set_screen, args=("All Stocks",))
+                st.button("Chart Explorer", key="nav_chart", use_container_width=True,
+                          on_click=_set_screen, args=("Chart Explorer",))
+                st.caption("This repository does not yet implement portfolio or weekly/monthly shortlist screens.")
+        with settings_col:
+            with _popover(st, "Settings ▾"):
+                st.caption("APPEARANCE")
+                current_font = st.session_state.get("appearance_font", "Inter")
+                if current_font not in ui.FONTS:
+                    current_font = "Inter"
+                font_choice = st.selectbox("Font", list(ui.FONTS), index=list(ui.FONTS).index(current_font),
+                                           key="nav_appearance_font")
+                density_choice = st.radio(
+                    "Table density", ["Comfortable", "Compact"], horizontal=True,
+                    index=0 if st.session_state.get("appearance_density", "Comfortable") == "Comfortable" else 1,
+                    key="nav_appearance_density",
+                )
+                # Synchronize native app appearance widget state before it renders.
+                st.session_state["appearance_font"] = font_choice
+                st.session_state["appearance_density"] = density_choice
+                st.caption("Use Filters below the navigation for universe and scan conditions.")
 
 
 _original_inject_css = ui.inject_css
 
 
 def _inject_redesigned_css(font: str, hide_sidebar: bool = False) -> None:
-    """Keep the app's font/theme styling and layer on the refreshed dashboard UI."""
     _original_inject_css(font, hide_sidebar=hide_sidebar)
     st.markdown(_REDESIGN_CSS, unsafe_allow_html=True)
 
 
 ui.inject_css = _inject_redesigned_css
+ui.brand = _redesigned_brand
 
-# Execute the original entry point on every Streamlit rerun. A normal import
-# runs it just once because Python caches imported modules; widget interactions
-# would then rerun this wrapper without rendering the app again.
+# Execute the original entry point on each Streamlit rerun. A regular import
+# runs only once because Python caches imported modules.
 runpy.run_path(str(Path(__file__).with_name("app.py")), run_name="__main__")
