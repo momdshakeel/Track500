@@ -5,6 +5,9 @@ available and unchanged; this wrapper reuses its real data, filters, scans,
 charts, dialogs, and tables while applying a refreshed responsive dashboard skin.
 """
 
+from pathlib import Path
+import runpy
+
 import streamlit as st
 import ui
 
@@ -157,5 +160,7 @@ def _inject_redesigned_css(font: str, hide_sidebar: bool = False) -> None:
 
 ui.inject_css = _inject_redesigned_css
 
-# Execute the existing app unchanged after applying the appearance override.
-import app  # noqa: E402,F401
+# Execute the original entry point on every Streamlit rerun. A normal import
+# runs it just once because Python caches imported modules; widget interactions
+# would then rerun this wrapper without rendering the app again.
+runpy.run_path(str(Path(__file__).with_name("app.py")), run_name="__main__")
